@@ -87,8 +87,15 @@ end, { silent = true, noremap = true, desc = "LSP toggle signature" })
 local hover_params = { max_height = 25, max_width = 120 }
 
 map_lsp("n", "H", function()
-  vim.lsp.buf.hover(hover_params)
+  if vim.bo.filetype == "rust" then
+    pcall(function()
+      vim.cmd.RustLsp { "hover", "actions" }
+    end)
+  else
+    vim.lsp.buf.hover(hover_params)
+  end
 end, opts "Hover")
+
 map_lsp("i", "<C-h>", function()
   vim.lsp.buf.hover(hover_params)
 end, opts "Hover")
