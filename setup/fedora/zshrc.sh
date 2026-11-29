@@ -144,13 +144,6 @@ function vim() {
 }
 
 export PATH="~/.config/nvim/bin:$PATH"
-function cursor() {
-    vpn_on_hiddify && caveman run -- cursor-agent
-}
-
-function codx() {
-    vpn_on_hiddify && ~/.local/bin/codex -a never
-}
 
 # Pick an installed app. The launch command is left on the prompt; Enter runs it here.
 runapp() {
@@ -166,6 +159,11 @@ configureapp() {
   local -a editor
   editor=("${(@Q)${(z)${EDITOR:-nvim}}}")
   [[ -n $desktop_file ]] && "${editor[@]}" "$desktop_file"
+}
+
+# Pick an installed app and confirm deletion of its .desktop entry.
+delapp() {
+  python3 "$HOME/.config/nvim/setup/fedora/runapp.py" --delete
 }
 
 # Guarantee global git hooks stay disabled in every new shell
@@ -208,5 +206,4 @@ export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
 if [ -d "$HOME/.elan" ]; then
     source "$HOME/.elan/env"
 fi
-
 

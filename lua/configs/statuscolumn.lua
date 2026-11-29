@@ -112,13 +112,16 @@ local hidden_gutters = {}
 local gutter_options =
   { "statuscolumn", "foldcolumn", "signcolumn", "number", "relativenumber" }
 
-local function update_gutters()
+local function update_gutters(terminal_only)
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     local buf = vim.api.nvim_win_get_buf(win)
     local bo = vim.bo[buf]
     local hide = not bo.modifiable
       or bo.buftype ~= ""
       or vim.tbl_contains(ignored_filetypes, bo.filetype)
+    if terminal_only then
+      hide = bo.buftype == "terminal"
+    end
     if hide then
       if not hidden_gutters[win] then
         local saved = {}
@@ -164,6 +167,14 @@ end
 
 local gutter_group =
   vim.api.nvim_create_augroup("EditableBufferGutters", { clear = true })
+vim.api.nvim_create_autocmd({ "TermOpen", "BufWinEnter", "WinEnter" }, {
+  group = gutter_group,
+  callback = function()
+    vim.schedule(function()
+      update_gutters(true)
+    end)
+  end,
+})
 -- Temporarily disabled while investigating terminal buffer-switch latency.
 --[[
 vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "FileType" }, {
@@ -187,3 +198,6 @@ vim.api.nvim_create_autocmd("WinClosed", {
   end,
 })
 -- vim.schedule(update_gutters)
+vim.schedule(function()
+  update_gutters(true)
+end)

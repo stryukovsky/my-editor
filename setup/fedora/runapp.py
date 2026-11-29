@@ -4,6 +4,7 @@
 Default mode prints the command that launches it. `--path` prints the
 .desktop file to edit: a file already under the user applications
 directory is used as-is, and a system file is copied there first.
+`--delete` confirms and deletes the selected .desktop file without copying it.
 
 Every applications directory is scanned at the same time. The fzf window
 opens immediately; recent apps are listed first. The last 10 picks are
@@ -271,17 +272,17 @@ async def finish_scan(scan_task: asyncio.Task[Catalog], *, cancel: bool) -> Cata
         return {}
 
 
-async def run(path_mode: bool) -> int:
-    tool = "configureapp" if path_mode else "runapp"
+async def run(path_mode: bool, delete_mode: bool = False) -> int:
+    tool = "delapp" if delete_mode else "configureapp" if path_mode else "runapp"
     dirs = app_dirs()
     recents = load_recents()
     scan_task = asyncio.create_task(collect(dirs))
-    header = (
+    header = "recent first - Enter selects the .desktop file to delete" if delete_mode else (
         "recent first - Enter opens the .desktop file in $EDITOR"
         if path_mode
         else "recent first - Enter runs the command here"
     )
-    nth = "1,5" if path_mode else "1,2"
+    nth = "1,2,4" if delete_mode else "1,5" if path_mode else "1,2"
     try:
         proc = await asyncio.create_subprocess_exec(
             "fzf",
@@ -299,7 +300,7 @@ async def run(path_mode: bool) -> int:
     shown: set[str] = set()
     apps: Catalog = {}
     try:
-        if path_mode:
+        if path_mode or delete_mode:
             apps = await scan_task
             await write_rows(proc, configure_rows(recents, apps))
         else:
@@ -335,6 +336,32 @@ async def run(path_mode: bool) -> int:
         name = name or cat_name
         cmd = cmd or cat_cmd
         path = path or cat_path
+    if delete_mode:
+        if not path or not Path(path).is_file():
+            print(f"{tool}: no desktop file for {name or app_id}", file=sys.stderr)
+            return 1
+        try:
+            answer = input(f"Delete {path}? [y/N] ")
+        except EOFError:
+            return 1
+        if answer.strip().lower() not in ("y", "yes"):
+            return 1
+        try:
+            Path(path).unlink()
+        except OSError as exc:
+            print(f"{tool}: could not delete {path}: {exc}", file=sys.stderr)
+            return 1
+        try:
+            if RECENTS.is_file():
+                lines = RECENTS.read_text(encoding="utf-8").splitlines(keepends=True)
+                _ = RECENTS.write_text(
+                    "".join(line for line in lines if line.split("\t", 1)[0] != app_id),
+                    encoding="utf-8",
+                )
+        except OSError as exc:
+            print(f"{tool}: could not update recents: {exc}", file=sys.stderr)
+        print(f"{tool}: deleted {path}")
+        return 0
     if path_mode:
         edited = editable_desktop(path, tool)
         if edited is None:
@@ -354,6 +381,6 @@ async def run(path_mode: bool) -> int:
 
 if __name__ == "__main__":
     try:
-        raise SystemExit(asyncio.run(run("--path" in sys.argv[1:])))
+        raise SystemExit(asyncio.run(run("--path" in sys.argv[1:], "--delete" in sys.argv[1:])))
     except (KeyboardInterrupt, BrokenPipeError):
         raise SystemExit(1)
