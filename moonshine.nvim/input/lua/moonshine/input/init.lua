@@ -197,7 +197,7 @@ function M.setup()
       row = row,
       col = col,
       style = "minimal",
-      border = "rounded",
+      border = "solid",
       title = mode_title(prompt),
       title_pos = "center",
       zindex = 60,

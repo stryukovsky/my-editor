@@ -1,12 +1,4 @@
--- require("scope").setup {
---   hooks = {
---     pre_tab_leave = function()
---       vim.api.nvim_exec_autocmds("User", { pattern = "ScopeTabLeavePre" })
---     end,
---     post_tab_enter = function()
---       vim.api.nvim_exec_autocmds("User", { pattern = "ScopeTabEnterPost" })
---     end,
---   },
--- }
---
--- pcall(require("telescope").load_extension, "scope")
+-- Terminal instances already isolate projects. Only Neovide needs tab workspaces.
+if vim.g.neovide then
+  require("moonshine.projects.workspaces").setup()
+end

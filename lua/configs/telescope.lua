@@ -39,6 +39,8 @@ end
 require("telescope").setup {
   -- the rest of your telescope config goes here
   defaults = {
+    border = true,
+    borderchars = vim.g.neovide and { " ", " ", " ", " ", " ", " ", " ", " " } or nil,
     prompt_prefix = "",
     sorting_strategy = "ascending",
 
@@ -74,6 +76,7 @@ require("telescope").setup {
     },
     ["ui-select"] = {
       require("telescope.themes").get_dropdown {
+        borderchars = vim.g.neovide and { " ", " ", " ", " ", " ", " ", " ", " " } or nil,
         -- even more opts
         initial_mode = "normal",
       },

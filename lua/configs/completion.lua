@@ -1,7 +1,7 @@
 -- LSP drives its own asynchronous completion; other buffers use native sources.
 vim.o.autocomplete = true
 vim.o.autocompletedelay = 180
-vim.o.pumborder = "rounded"
+vim.o.pumborder = vim.g.neovide and "solid" or "rounded"
 vim.o.pumblend = 0
 vim.o.pumheight = 10
 vim.o.pummaxwidth = 70

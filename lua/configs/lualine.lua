@@ -205,6 +205,12 @@ setup_lualine {
     lualine_z = {
       {
         "tabs",
+        mode = vim.g.neovide and 2 or 0,
+        fmt = vim.g.neovide and function(name, context)
+          local tab = vim.api.nvim_list_tabpages()[context.tabnr]
+          local path = tab and vim.fn.getcwd(-1, context.tabnr)
+          return path and vim.fn.fnamemodify(path, ":t") or name
+        end or nil,
         tabs_color = { inactive = "MoonshineTabInactive" },
         cond = function()
           return vim.fn.tabpagenr "$" > 1

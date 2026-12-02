@@ -22,6 +22,11 @@ function M.open(cwd, opts)
     return false
   end
 
+  if vim.g.neovide then
+    require("moonshine.projects.workspaces").new(cwd)
+    return true
+  end
+
   if M.is_ghostty() then
     vim.fn.jobstart({ "ghostty", "--working-directory=" .. cwd }, { detach = true })
     return true

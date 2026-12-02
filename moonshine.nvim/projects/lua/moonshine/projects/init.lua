@@ -1,4 +1,4 @@
--- Marked project directories. Opening one is a terminal workspace, not a Neovim tab.
+-- Marked project directories: terminal workspaces, or isolated tabs in Neovide.
 --
 -- Data: ~/.config/nvim/data/projects.json (because stdpath("data") is patched).
 -- Mark with <leader>prj, pick with <A-P>.
@@ -171,6 +171,20 @@ function M.kitty_tab(path, tabs)
   return nil
 end
 
+local function project_tabs()
+  if vim.g.neovide then
+    local tabs = {}
+    for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+      tabs[#tabs + 1] = {
+        id = tab,
+        cwd = vim.fn.getcwd(-1, vim.api.nvim_tabpage_get_number(tab)),
+      }
+    end
+    return tabs
+  end
+  return require("moonshine.projects.kitten").get_neovim_tabs()
+end
+
 -- In Kitty, focus an existing project tab or launch a new one. In Ghostty, launch a new window.
 ---@param path string
 function M.open(path)
@@ -180,6 +194,15 @@ function M.open(path)
     return
   end
   bump(normalized)
+  if vim.g.neovide then
+    local existing = require("moonshine.projects.workspaces").find(normalized)
+    if existing then
+      vim.api.nvim_set_current_tabpage(existing.id)
+    else
+      require("moonshine.projects.workspaces").new(normalized)
+    end
+    return
+  end
   if terminal.is_kitty() then
     local existing = M.kitty_tab(normalized)
     if existing then
@@ -247,10 +270,12 @@ local function preview_lines(item)
   if path ~= M.display_path(path) then
     lines[#lines + 1] = "Abs:     " .. path
   end
+  local host = vim.g.neovide and "Neovide" or "Kitty"
   if item.tab then
-    lines[#lines + 1] = "Kitty:   tab " .. tostring(item.tab.id) .. " (open)"
+    local number = vim.g.neovide and vim.api.nvim_tabpage_get_number(item.tab.id) or item.tab.id
+    lines[#lines + 1] = host .. ": tab " .. tostring(number) .. " (open)"
   else
-    lines[#lines + 1] = "Kitty:   not open"
+    lines[#lines + 1] = host .. ": not open"
   end
   lines[#lines + 1] = ""
   lines[#lines + 1] = "Contents:"
@@ -349,7 +374,7 @@ local function open_picker(opts)
             M.unmark(selection.value.path)
             local picker = action_state.get_current_picker(prompt_bufnr)
             local next_items = {}
-            local tabs = require("moonshine.projects.kitten").get_neovim_tabs()
+            local tabs = project_tabs()
             for _, path in ipairs(M.load()) do
               next_items[#next_items + 1] = { path = path, tab = M.kitty_tab(path, tabs) }
             end
@@ -377,7 +402,7 @@ end
 -- <A-P>: one `kitten @ ls`, tag each saved project with its tab, then open the picker.
 function M.picker_all()
   local items = {}
-  local tabs = require("moonshine.projects.kitten").get_neovim_tabs()
+  local tabs = project_tabs()
   for _, path in ipairs(M.load()) do
     items[#items + 1] = { path = path, tab = M.kitty_tab(path, tabs) }
   end

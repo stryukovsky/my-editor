@@ -179,7 +179,11 @@ local function open_ghostty()
     notify.send("Oil", "No local directory", vim.log.levels.WARN)
     return
   end
-  vim.fn.jobstart({ "ghostty", "--working-directory=" .. dir }, { detach = true })
+  if vim.g.neovide then
+    require("moonshine.projects.workspaces").new(dir)
+  else
+    vim.fn.jobstart({ "ghostty", "--working-directory=" .. dir }, { detach = true })
+  end
 end
 
 local function open_in_files()
@@ -277,10 +281,17 @@ oil.setup {
     },
   },
   keymaps = {
+    ["<C-t>"] = vim.g.neovide and function()
+      require("moonshine.projects.workspaces").new()
+    end or { "actions.select", opts = { tab = true } },
     ["g?"] = { "actions.show_help", mode = "n" },
     ["<CR>"] = { callback = open_under_cursor, desc = "Open", mode = "n" },
     ["<A-p>"] = "actions.preview",
-    ["<A-e>"] = function(_) end,
+    ["<A-e>"] = function()
+      if vim.g.neovide then
+        require("moonshine.projects.workspaces").navigate(1)
+      end
+    end,
     ["<A-l>"] = function(_) end,
     ["<A-v>"] = function(_) end,
     ["<A-k>"] = function(_) end,
@@ -293,7 +304,11 @@ oil.setup {
     ["`"] = { "actions.cd", opts = { scope = "tab" }, mode = "n" },
     ["gs"] = { "actions.change_sort", mode = "n" },
     ["gx"] = "actions.open_external",
-    ["oo"] = { callback = open_ghostty, desc = "Open Ghostty here", mode = "n" },
+    ["oo"] = {
+      callback = open_ghostty,
+      desc = vim.g.neovide and "Open tab here" or "Open Ghostty here",
+      mode = "n",
+    },
     ["O"] = { callback = open_in_files, desc = "Open in file manager", mode = "n" },
     ["gy"] = { callback = yank_path, desc = "Yank path", mode = "n" },
     ["H"] = { "actions.toggle_hidden", mode = "n" },
@@ -313,7 +328,17 @@ oil.setup {
     ["f"] = { callback = search_here, desc = "Search", mode = "n" },
     ["<A-f>"] = { callback = search_here, desc = "Search", mode = "n" },
     ["<A-F>"] = { callback = search_here, desc = "Search", mode = "n" },
-    ["<A-q>"] = { callback = search_here, desc = "Search", mode = "n" },
+    ["<A-q>"] = {
+      callback = function()
+        if vim.g.neovide then
+          require("moonshine.projects.workspaces").navigate(-1)
+        else
+          search_here()
+        end
+      end,
+      desc = vim.g.neovide and "Previous project tab" or "Search",
+      mode = "n",
+    },
   },
 }
 

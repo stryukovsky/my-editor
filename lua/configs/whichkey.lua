@@ -20,6 +20,7 @@ end
 local config = {
   ---@type false | "classic" | "modern" | "helix"
   preset = "modern",
+  win = vim.g.neovide and { border = "solid" } or {},
   icons = {
     mappings = false,
   },

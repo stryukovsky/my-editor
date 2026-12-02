@@ -28,7 +28,7 @@ end
 local function dummy() end
 local actions = require "telescope.actions"
 local open_with_trouble = require("trouble.sources.telescope").open
-return {
+local mappings = {
   n = {
     ["<Esc>"] = actions.close,
     ["q"] = actions.close,
@@ -61,3 +61,34 @@ return {
     ["<A-q>"] = dummy,
   },
 }
+
+if vim.g.neovide then
+  local workspaces = require "moonshine.projects.workspaces"
+  local function workspace_action(action)
+    return function(prompt_bufnr)
+      actions.close(prompt_bufnr)
+      action()
+    end
+  end
+  local bindings = {
+    ["<C-t>"] = function()
+      workspaces.new()
+    end,
+    ["<C-q>"] = function()
+      workspaces.navigate(-1)
+    end,
+    ["<C-e>"] = function()
+      workspaces.navigate(1)
+    end,
+    ["<C-w>"] = workspaces.close,
+  }
+  bindings["<A-q>"] = bindings["<C-q>"]
+  bindings["<A-e>"] = bindings["<C-e>"]
+  for _, mode in ipairs { "n", "i" } do
+    for key, action in pairs(bindings) do
+      mappings[mode][key] = workspace_action(action)
+    end
+  end
+end
+
+return mappings

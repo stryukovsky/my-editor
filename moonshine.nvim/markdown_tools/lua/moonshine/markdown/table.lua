@@ -370,7 +370,7 @@ local function open_float(content, ctx)
     width = width,
     height = height,
     style = "minimal",
-    border = "single",
+    border = vim.g.neovide and "solid" or "single",
     title = ctx.is_heading and "Headers of table" or "Table row",
     title_pos = "center",
   })

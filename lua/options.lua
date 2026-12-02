@@ -29,7 +29,8 @@ if handle ~= nil then
 end
 o.cursorline = true
 o.cursorlineopt = "number"
-o.winborder = "rounded"
+-- Solid borders reserve padding cells without drawing border lines in Neovide.
+o.winborder = vim.g.neovide and "solid" or "rounded"
 -- Indenting
 o.expandtab = true
 o.shiftwidth = 4
@@ -86,7 +87,6 @@ o.wrap = false
 o.linebreak = true
 o.breakindent = false
 
-o.winborder = "rounded"
 -- disable some default providers
 g.loaded_perl_provider = 0
 g.loaded_ruby_provider = 0

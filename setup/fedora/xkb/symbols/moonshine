@@ -1,0 +1,8 @@
+partial modifier_keys
+xkb_symbols "caps_f13" {
+    replace key <CAPS> {
+        type[Group1] = "ONE_LEVEL",
+        symbols[Group1] = [ F13 ]
+    };
+    modifier_map None { <CAPS> };
+};

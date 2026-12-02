@@ -8,7 +8,12 @@ printf 'Run nautilus -q after any file operations finish to load the extension.\
 
 gsettings set org.gnome.mutter overlay-key ''
 gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close'
-gsettings set org.gnome.desktop.input-sources xkb-options "['altwin:ctrl_rwin','caps:menu']"
+# Caps Lock must reach both Kitty and Neovide as F13 (Neovide drops Menu).
+xkb_source="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/xkb"
+xkb_target="${XDG_CONFIG_HOME:-$HOME/.config}/xkb"
+install -Dm644 "$xkb_source/rules/evdev" "$xkb_target/rules/evdev" || exit 1
+install -Dm644 "$xkb_source/symbols/moonshine" "$xkb_target/symbols/moonshine" || exit 1
+gsettings set org.gnome.desktop.input-sources xkb-options "['altwin:ctrl_rwin','moonshine:caps_f13']"
 gsettings set org.gnome.desktop.wm.keybindings close "['<Alt>F4','<Super>q']"
 
 # Free Alt+Space from the window menu and use it to switch input languages.

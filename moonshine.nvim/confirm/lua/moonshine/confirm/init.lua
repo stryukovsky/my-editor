@@ -117,7 +117,7 @@ local function confirm(message, choice_text, default, kind)
       row = math.max(0, math.floor((vim.o.lines - #lines) / 2)),
       col = math.floor((vim.o.columns - width) / 2),
       style = "minimal",
-      border = "rounded",
+      border = vim.g.neovide and "solid" or "rounded",
       title = " Confirm ",
       title_pos = "center",
       focusable = false,

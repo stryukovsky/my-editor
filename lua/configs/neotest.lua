@@ -54,7 +54,7 @@ require("neotest").setup {
   },
   ---@diagnostic disable-next-line: missing-fields
   floating = {
-    border = "single",
+    border = vim.g.neovide and "solid" or "single",
   },
   output = {
     enabled = true,

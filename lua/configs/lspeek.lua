@@ -4,7 +4,7 @@ lspeek.setup {
   window = {
     width = 90,
     height = 22,
-    border = "rounded",
+    border = vim.g.neovide and "solid" or "rounded",
     win_opts = {
       signcolumn = "no",
       winbar = "",

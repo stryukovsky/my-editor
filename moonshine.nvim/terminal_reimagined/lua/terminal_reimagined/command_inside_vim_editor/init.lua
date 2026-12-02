@@ -68,7 +68,7 @@ function M.open(opts)
     height = height,
     row = math.max(0, math.floor((vim.o.lines - height) / 2) - 1),
     col = math.max(0, math.floor((vim.o.columns - width) / 2)),
-    border = "rounded",
+    border = vim.g.neovide and "solid" or "rounded",
     title = " Command line · Ctrl-S apply · Ctrl-Q cancel ",
     title_pos = "center",
   })
@@ -77,18 +77,8 @@ function M.open(opts)
   local ok, config = pcall(function()
     return vim.lsp.config.bashls
   end)
-  if
-    ok
-    and config
-    and type(config.cmd) == "table"
-    and vim.fn.executable(config.cmd[1]) == 1
-  then
-    config = vim.tbl_deep_extend(
-      "force",
-      {},
-      config,
-      { name = "bashls", root_dir = opts.cwd }
-    )
+  if ok and config and type(config.cmd) == "table" and vim.fn.executable(config.cmd[1]) == 1 then
+    config = vim.tbl_deep_extend("force", {}, config, { name = "bashls", root_dir = opts.cwd })
     vim.lsp.start(config, { bufnr = buf })
   end
   vim.wo.wrap = true
@@ -118,7 +108,7 @@ function M.open(opts)
     save()
     finish(session, true)
   end, { buffer = buf, desc = "Return command to shell" })
-  map({ "n", "i" }, "<C-q>", function()
+  map({ "n", "i" }, vim.g.neovide and "<A-Esc>" or "<C-q>", function()
     finish(session, false)
   end, { buffer = buf, desc = "Cancel command editing" })
   -- edit-command-line supplies a 1-based byte offset, including multiline input.

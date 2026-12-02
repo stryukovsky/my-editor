@@ -5,7 +5,16 @@ local replace_ids = {}
 
 function M.setup()
   local notify = require "notify"
-  notify.setup { stages = "static" }
+  notify.setup {
+    stages = "static",
+    on_open = function(win)
+      if vim.g.neovide then
+        vim.api.nvim_win_set_config(win, { border = "solid" })
+        -- Match Fidget's transparent float; Neovide handles background blur.
+        vim.wo[win].winblend = 100
+      end
+    end,
+  }
   vim.notify = notify
 end
 

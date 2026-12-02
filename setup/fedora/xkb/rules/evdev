@@ -1,0 +1,4 @@
+! option = symbols
+  moonshine:caps_f13 = +moonshine(caps_f13)
+
+! include %S/evdev

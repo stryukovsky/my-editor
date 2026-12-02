@@ -1,5 +1,15 @@
 local M = {}
 local order = {}
+local tab_orders = {}
+
+local function get_order()
+  if not vim.g.neovide then
+    return order
+  end
+  local tab = vim.api.nvim_get_current_tabpage()
+  tab_orders[tab] = tab_orders[tab] or {}
+  return tab_orders[tab]
+end
 
 function M.refresh()
   require("lualine").refresh { place = { "tabline" } }
@@ -21,7 +31,8 @@ function M.list()
       seen[buf] = true
     end
   end
-  for _, buf in ipairs(order) do
+  local active_order = get_order()
+  for _, buf in ipairs(active_order) do
     add(buf)
   end
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
@@ -30,7 +41,11 @@ function M.list()
     end
   end
   vim.list_extend(buffers, unpinned)
-  order = buffers
+  if vim.g.neovide then
+    tab_orders[vim.api.nvim_get_current_tabpage()] = buffers
+  else
+    order = buffers
+  end
   return buffers
 end
 
@@ -110,11 +125,19 @@ function M.close_buffer(buf)
   if not replacement and buffers[1] ~= buf then
     replacement = buffers[1]
   end
+  local workspaces = vim.g.neovide and require "moonshine.projects.workspaces" or nil
+  local shared = workspaces and workspaces.shared(buf)
   for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-    replacement = replacement or vim.api.nvim_create_buf(true, false)
-    vim.api.nvim_win_set_buf(win, replacement)
+    if not workspaces or vim.api.nvim_win_get_tabpage(win) == vim.api.nvim_get_current_tabpage() then
+      replacement = replacement or vim.api.nvim_create_buf(true, false)
+      vim.api.nvim_win_set_buf(win, replacement)
+    end
   end
-  vim.api.nvim_buf_delete(buf, { force = true })
+  if shared then
+    workspaces.remove(buf)
+  else
+    vim.api.nvim_buf_delete(buf, { force = true })
+  end
   M.refresh()
 end
 

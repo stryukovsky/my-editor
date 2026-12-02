@@ -350,7 +350,7 @@ function M.toggle()
     col = math.floor((vim.o.columns - width) / 2),
     row = math.max(0, math.floor((vim.o.lines - height) / 2) - 1),
     style = "minimal",
-    border = "rounded",
+    border = vim.g.neovide and "solid" or "rounded",
     title = " Mappings ",
     title_pos = "center",
     zindex = 200,

@@ -33,7 +33,17 @@ local function check(keys, expected, message, choices, default)
       if config.relative ~= "" then
         floats = floats + 1
         assert(config.focusable == false)
-        assert(config.border[1] ~= nil)
+        if vim.g.neovide then
+          assert(
+            vim.deep_equal(
+              config.border,
+              { " ", " ", " ", " ", " ", " ", " ", " " }
+            ),
+            "Neovide float must have blank padding"
+          )
+        else
+          assert(config.border[1] ~= nil)
+        end
         if choices == nil then
           local lines = vim.api.nvim_buf_get_lines(
             vim.api.nvim_win_get_buf(win),
@@ -88,6 +98,10 @@ assert(not pcall(vim.fn.confirm, "Failure?"))
 assert(#vim.api.nvim_list_wins() == windows)
 assert(#vim.api.nvim_list_bufs() == buffers)
 check({ "y" }, 1) -- Failure must not leave the reentrancy guard active.
+vim.g.neovide = true
+check({ "y" }, 1)
+check({ "\027" }, 0)
+vim.g.neovide = nil
 plugin.teardown()
 assert(vim.fn.confirm ~= override)
 vim.fn.confirm = original

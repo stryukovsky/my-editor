@@ -40,7 +40,7 @@ local telescope_components = {
     modes = ui_components_modes,
     shortcut = "<A-P>",
     command = function()
-      -- Lists marked projects; [open] means a Kitty tab already exists (focus vs launch).
+      -- [open] focuses an existing workspace (Neovide tab or terminal tab).
       require("moonshine.projects").picker_all()
     end,
     desc = "UI telescope projects",
@@ -90,7 +90,10 @@ local telescope_components = {
 
 map("n", "<leader>sa", function()
   ui_prevent_mess()
-  vim.cmd "Telescope spell_suggest theme=get_cursor"
+  local opts = require("telescope.themes").get_cursor {
+    borderchars = vim.g.neovide and { " ", " ", " ", " ", " ", " ", " ", " " } or nil,
+  }
+  require("telescope.builtin").spell_suggest(opts)
 end, { desc = "Actions: spelling" })
 
 local function telescope_is_open()
@@ -163,8 +166,8 @@ map("n", "<leader>th", function()
   vim.cmd "Telescope colorscheme"
 end, { desc = "Theme" })
 
--- Caps Lock reaches Neovim as F13 through GNOME and Kitty.
-map(ui_components_modes, "<F13>", function()
+-- GNOME maps Caps Lock to F13; Menu supports the older Kitty-oriented setup.
+local function focus_filesystem()
   ui_prevent_mess()
   local current_buf = vim.api.nvim_get_current_buf()
   local file_path = vim.api.nvim_buf_get_name(current_buf)
@@ -191,7 +194,12 @@ map(ui_components_modes, "<F13>", function()
   end
 
   focus_neotree("filesystem", --[[ needs_reveal ==  ]] file_exists, params)
-end, { desc = "UI neotree reveal current file", silent = true })
+end
+
+map(ui_components_modes, "<F13>", focus_filesystem, { desc = "UI neotree reveal current file", silent = true })
+if vim.g.neovide then
+  map(ui_components_modes, "<Menu>", focus_filesystem, { desc = "UI neotree reveal current file", silent = true })
+end
 
 map(ui_components_modes, "<A-l>", function()
   ui_prevent_mess()
