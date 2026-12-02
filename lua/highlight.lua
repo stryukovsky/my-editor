@@ -1,7 +1,11 @@
 local hl = vim.api.nvim_set_hl
 
 local function sync_visual_cursor(recording)
-  hl(0, "CursorV", recording and { reverse = true, bold = true } or { link = "Visual" })
+  hl(
+    0,
+    "CursorV",
+    recording and { reverse = true, bold = true } or { link = "Visual" }
+  )
 end
 
 local function sync_cursorline_nr()
@@ -48,7 +52,10 @@ local function override_highlights()
   hl(
     0,
     "IblIndent",
-    { fg = vim.o.background == "light" and "#e7dcc4" or "#2c3742", nocombine = true }
+    {
+      fg = vim.o.background == "light" and "#e7dcc4" or "#2c3742",
+      nocombine = true,
+    }
   )
   local medium_orange_fg = "#c49a2e"
   local dark_orange_fg = { fg = "#c45a12" }
@@ -56,6 +63,21 @@ local function override_highlights()
   local background = vim.api.nvim_get_hl(0, { name = "Normal" }).bg
   local foreground_inactive = vim.api.nvim_get_hl(0, { name = "Normal" }).fg
   local foreground_active = vim.api.nvim_get_hl(0, { name = "Title" }).fg
+
+  local telescope_foreground = vim.api.nvim_get_hl(
+    0,
+    { name = "TelescopeNormal", link = false }
+  ).fg or foreground_inactive
+  for _, group in ipairs {
+    "TelescopeTitle",
+    "TelescopePromptTitle",
+    "TelescopeResultsTitle",
+    "TelescopePreviewTitle",
+  } do
+    local highlight = vim.api.nvim_get_hl(0, { name = group, link = false })
+    highlight.fg = telescope_foreground
+    hl(0, group, highlight)
+  end
 
   hl(0, "MoonshineTabInactive", {
     bg = vim.o.background == "light" and "#eee4ce" or background,
@@ -82,7 +104,6 @@ local function override_highlights()
   hl(0, "IlluminatedWordText", { underline = true })
   hl(0, "IlluminatedWordRead", { underline = true })
   hl(0, "IlluminatedWordWrite", { underline = true })
-
 
   hl(0, "CsvViewHeaderLine", { bold = true })
 
@@ -115,15 +136,11 @@ local function override_highlights()
     vim.api.nvim_get_hl(0, { name = "BufferDefaultCurrent" }).bg
   local current_buffer_fg =
     vim.api.nvim_get_hl(0, { name = "BufferDefaultCurrent" }).fg
-  hl(
-    0,
-    "BufferCurrentMod",
-    {
-      bold = true,
-      background = current_buffer_bg,
-      foreground = current_buffer_fg,
-    }
-  )
+  hl(0, "BufferCurrentMod", {
+    bold = true,
+    background = current_buffer_bg,
+    foreground = current_buffer_fg,
+  })
   local alternate_buffer_bg =
     vim.api.nvim_get_hl(0, { name = "BufferDefaultAlternate" }).bg
   hl(0, "BufferAlternateMod", { bold = true, background = alternate_buffer_bg })
