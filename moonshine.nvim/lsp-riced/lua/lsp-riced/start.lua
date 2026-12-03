@@ -41,17 +41,21 @@ function M.actions(bufnr, empty)
   if empty then
     local ft = vim.bo[bufnr].filetype
     local preferred = require("configs.lspconfig").servers
-    local names = M.names()
-    local priority = {}
-    for i, name in ipairs(preferred) do
-      priority[name] = i
+    -- Avoid discovering/loading every runtime LSP config before showing the UI.
+    -- The full catalog remains available through "Enable another LSP".
+    local names, seen = {}, {}
+    for _, name in ipairs(preferred) do
+      names[#names + 1] = name
+      seen[name] = true
     end
-    table.sort(names, function(a, b)
-      if priority[a] and priority[b] then
-        return priority[a] < priority[b]
+    local extra = {}
+    for name in pairs(vim.lsp.config._configs or {}) do
+      if name ~= "*" and not seen[name] then
+        extra[#extra + 1] = name
       end
-      return priority[a] ~= nil or (priority[b] == nil and a < b)
-    end)
+    end
+    table.sort(extra)
+    vim.list_extend(names, extra)
     if special_lsps[ft] then
       vim.list_extend(items, special_lsps[ft].actions(bufnr))
     end
