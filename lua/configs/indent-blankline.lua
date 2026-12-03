@@ -5,5 +5,6 @@ local excluded_filetypes = vim.list_extend(
 table.insert(excluded_filetypes, "dashboard")
 
 require("ibl").setup {
+  indent = { char = "▏" },
   exclude = { filetypes = excluded_filetypes },
 }

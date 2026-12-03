@@ -10,6 +10,14 @@ local function toggle_wrap()
   vim.wo.wrap = enabled
   vim.wo.linebreak = enabled
   vim.wo.breakindent = false
+  if enabled then
+    map({ "x", "n" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
+    map({ "x", "n" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
+  else
+    local delmap = require("langmapper").del
+    pcall(delmap, { "x", "n" }, "j")
+    pcall(delmap, { "x", "n" }, "k")
+  end
   local msg = enabled and "Wrap is toggled on" or "Wrap is toggled off"
   notify.replace("navigation.wrap", "Navigation", msg, vim.log.levels.INFO)
 end
@@ -372,6 +380,4 @@ map("n", "zx", function()
   require("integrations.mini_animate").center_horizontal()
 end, { desc = "Center cursor horizontally" })
 
-map({ "x", "n" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
-map({ "x", "n" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 map("n", "p", "P", { desc = "override paste" })
