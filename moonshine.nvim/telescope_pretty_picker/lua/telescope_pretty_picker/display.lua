@@ -7,7 +7,7 @@ local git = require "moonshine.git"
 local M = {}
 
 M.ELLIPSIS = "…"
-M.COMMIT_SUBJECT_MAX = 32
+M.COMMIT_SUBJECT_MAX = 18
 
 -- Reference: 3-segment names (`origin/release/v1.3.0-zksync`) budget the column.
 -- Per-component `n` is derived so (segments * n + slashes) <= BRANCH_NAME_MAX.
