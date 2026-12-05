@@ -1,4 +1,5 @@
 local trouble = require "trouble"
+local window_has_file = require "moonshine.utils.window_has_file"
 
 local function toggle_severity(view)
   local f = view:get_filter "severity"
@@ -55,10 +56,12 @@ local function edit_item(view, ctx)
 
   local line = item.pos and item.pos[1] or 1
   local col = item.pos and item.pos[2] or 0
+  local win = vim.api.nvim_get_current_win()
+  -- fnameescape requires the filename; preserve spaces and Ex-special characters.
   vim.cmd.edit(vim.fn.fnameescape(item.filename))
-  vim.defer_fn(function()
-    pcall(vim.api.nvim_win_set_cursor, 0, { line, col })
-  end, 50)
+  if window_has_file(win, item.filename) then
+    pcall(vim.api.nvim_win_set_cursor, win, { line, col })
+  end
 end
 
 local function review_jump(view, ctx)

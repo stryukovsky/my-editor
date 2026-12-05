@@ -2,8 +2,11 @@ local trouble_source = require "trouble.sources.telescope"
 local trouble_api = require "trouble"
 local action_state = require "telescope.actions.state"
 local actions = require "telescope.actions"
-local close_trouble_succeeded = require "moonshine.utils.close_trouble_succeeded"
+local close_trouble_succeeded =
+  require "moonshine.utils.close_trouble_succeeded"
 local ui_prevent_mess = require "moonshine.utils.ui_prevent_mess"
+local window_has_file = require "moonshine.utils.window_has_file"
+local pending_handoff
 
 ---@return string|nil, integer, integer
 local function selection_location(selection)
@@ -35,16 +38,21 @@ local function edit_selection(selection)
     return false
   end
 
+  local win = vim.api.nvim_get_current_win()
   local ok = pcall(vim.cmd.edit, vim.fn.fnameescape(filename))
   if not ok then
     return false
   end
-  pcall(vim.api.nvim_win_set_cursor, 0, { line, col })
+  if not window_has_file(win, filename) then
+    return false
+  end
+  pcall(vim.api.nvim_win_set_cursor, win, { line, col })
   return true
 end
 
-local function collect_telescope_items(picker)
+local function telescope_items_as_trouble_items(picker)
   local items = {}
+  -- picked items take precedence
   if #picker:get_multi_selection() > 0 then
     for _, item in ipairs(picker:get_multi_selection()) do
       table.insert(items, trouble_source.item(item))
@@ -106,11 +114,15 @@ return function(mode)
       if not close_trouble_succeeded() then
         return
       end
-      local items = collect_telescope_items(picker)
-      local grep = mode == "ripgrep_results" and require "integrations.trouble.sources.ripgrep_results"
-      local pattern = grep and action_state.get_current_line()
-      local query = grep and picker:_get_prompt()
-      if grep then
+      -- A later transfer owns completion even if opening its file fails.
+      pending_handoff = nil
+      local items = telescope_items_as_trouble_items(picker)
+      local max_items = #items
+      local grep
+      local it_is_grep = false
+      if mode == "ripgrep_results" then
+        it_is_grep = true
+        grep = require "integrations.trouble.sources.ripgrep_results"
         grep.items = items
       else
         trouble_source.items = items
@@ -125,11 +137,12 @@ return function(mode)
 
       local sort_disabler = 0
       ---@diagnostic disable-next-line: missing-fields
-      local view = trouble_api.open {
+      local trouble_view = trouble_api.open {
         focus = false,
         mode = mode,
-        new = grep ~= false,
-        max_items = grep and #items or nil,
+        -- A fresh view gives every transfer its own first-render readiness.
+        new = true,
+        max_items = max_items,
         follow = false,
         restore = false,
         sorters = {},
@@ -138,11 +151,29 @@ return function(mode)
           return sort_disabler
         end,
       }
-      if view then
-        view:wait(function()
-          select_picker_item(view, wanted)
-          if grep then
-            grep.attach(view, pattern, query)
+      if trouble_view then
+        local handoff = {}
+        -- wait() only waits for first render;
+        -- the token cancels superseded completions.
+        pending_handoff = handoff
+        trouble_view:wait(function()
+          if pending_handoff ~= handoff then
+            return
+          end
+          pending_handoff = nil
+          local win = trouble_view.win and trouble_view.win.win
+          if
+            not trouble_view:is_open()
+            or not win
+            or not vim.api.nvim_win_is_valid(win)
+          then
+            return
+          end
+          select_picker_item(trouble_view, wanted)
+          if it_is_grep then
+            pattern = action_state.get_current_line()
+            query = picker:_get_prompt()
+            grep.attach(trouble_view, pattern, query)
           end
         end)
       end
