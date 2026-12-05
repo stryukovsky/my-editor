@@ -119,9 +119,13 @@ return function(mode)
       local items = telescope_items_as_trouble_items(picker)
       local max_items = #items
       local grep
+      local pattern, query
       local it_is_grep = false
       if mode == "ripgrep_results" then
         it_is_grep = true
+        -- Snapshot prompt state before closing the picker; wait() runs later.
+        pattern = action_state.get_current_line()
+        query = picker:_get_prompt()
         grep = require "integrations.trouble.sources.ripgrep_results"
         grep.items = items
       else
@@ -171,8 +175,6 @@ return function(mode)
           end
           select_picker_item(trouble_view, wanted)
           if it_is_grep then
-            pattern = action_state.get_current_line()
-            query = picker:_get_prompt()
             grep.attach(trouble_view, pattern, query)
           end
         end)
