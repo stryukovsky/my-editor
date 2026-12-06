@@ -74,7 +74,12 @@ def repository_commands(group: str) -> list[str]:
     if not selected:
         return []
     dnf = tool("dnf")
-    options = ["--setopt=timeout=10", "--setopt=minrate=1000", "--setopt=retries=1"]
+    options = [
+        "--setopt=timeout=10",
+        "--setopt=minrate=1000",
+        "--setopt=retries=1",
+        "--setopt=ip_resolve=4",
+    ]
     repo_groups = (
         sorted(selected) if group == "rpmfusion" else [",".join(sorted(selected))]
     )
