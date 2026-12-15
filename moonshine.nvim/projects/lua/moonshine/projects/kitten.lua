@@ -1,7 +1,6 @@
 -- Kitty remote control (`kitten @ …`).
 --
--- Neovim no longer uses its own tabs as "project workspaces". A project is a
--- Kitty tab. This module is the only place we talk to Kitty.
+-- Remote control for project workspaces hosted in Kitty.
 --
 -- How it reaches the running Kitty:
 --   kitty.conf has `allow_remote_control socket-only` + `listen_on unix:/tmp/kitty-{kitty_pid}`.
@@ -182,6 +181,12 @@ end
 function M.focus_tab(id)
   local stdout = M.run { "focus-tab", "--match", "id:" .. tostring(id) }
   return stdout ~= nil
+end
+
+-- Close the tab containing the calling Kitty window, even if focus has moved.
+---@param window_id string
+function M.close_tab(window_id)
+  return M.run { "close-tab", "--match", "window_id:" .. window_id } ~= nil
 end
 
 return M

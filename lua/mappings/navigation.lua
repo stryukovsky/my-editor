@@ -83,14 +83,12 @@ end, { desc = "Navigation next buffer" })
 map({ "n" }, "<A-<>", construct_handler "bprevious", { desc = "Navigation bprevious" })
 map({ "n" }, "<A-S-,>", construct_handler "bprevious", { desc = "Navigation bprevious" })
 map({ "n" }, "<A-S-.>", construct_handler "bnext", { desc = "Navigation bnext" })
--- <leader>tab → kitten @ launch --type=tab (cwd inherited). Projects go through moonshine.projects.
-map("n", "<leader>tb", function()
-  if vim.g.neovide then
-    require("moonshine.projects.workspaces").new()
-  else
-    require("moonshine.projects.kitten").launch { type = "tab" }
-  end
-end, { desc = "Navigation new workspace tab" })
+map(
+  "n",
+  "<leader>tb",
+  require("moonshine.projects.tabs").open,
+  { desc = "Navigation new workspace tab" }
+)
 map("n", "<leader>x", function()
   buffers.close_buffer()
 end, { desc = "Navigation close buffer" })

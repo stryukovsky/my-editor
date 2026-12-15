@@ -25,6 +25,16 @@ buffer globally still affect every tab using it.
 Workspace keys take precedence in Oil and Telescope. In Neovide's terminal
 command editor, cancellation moves from `Ctrl+Q` to `Alt+Esc`.
 
+Mappings use `require("moonshine.projects.tabs")`:
+
+- `open()` opens a fresh workspace using the host's default startup behavior.
+- `open_at(path)` opens a fresh workspace with `path` as its working directory.
+- `close()` closes the current workspace in Neovide or Kitty, with a check for
+  unsaved buffers. In Kitty it targets the tab containing `KITTY_WINDOW_ID`.
+
+Ghostty opens a new terminal window for the open operations. To focus an
+already-open project by path, use `require("moonshine.projects").open(path)`.
+
 Focused checks:
 
 ```sh

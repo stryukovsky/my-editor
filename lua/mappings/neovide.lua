@@ -21,10 +21,9 @@ map({ "n", "i", "v", "c", "t" }, "<D-v>", paste, { silent = true, desc = "Neovid
 map("v", "<D-c>", '"+y', { silent = true, desc = "Neovide copy" })
 
 local workspaces = require "moonshine.projects.workspaces"
+local tabs = require "moonshine.projects.tabs"
 local modes = { "n", "i", "v", "c", "t" }
-map(modes, "<C-t>", function()
-  workspaces.new()
-end, { silent = true, desc = "New project tab" })
+map(modes, "<C-t>", tabs.open, { silent = true, desc = "New project tab" })
 for _, key in ipairs { "<C-q>", "<A-q>" } do
   map(modes, key, function()
     workspaces.navigate(-1)
@@ -35,7 +34,7 @@ for _, key in ipairs { "<C-e>", "<A-e>" } do
     workspaces.navigate(1)
   end, { silent = true, desc = "Next project tab" })
 end
-map(modes, "<C-w>", workspaces.close, { silent = true, desc = "Close project tab" })
+map(modes, "<C-w>", tabs.close, { silent = true, desc = "Close project tab" })
 for index = 1, 9 do
   map(modes, "<C-" .. index .. ">", function()
     local tab = vim.api.nvim_list_tabpages()[index]

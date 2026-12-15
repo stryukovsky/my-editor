@@ -129,14 +129,23 @@ alias activ="source .venv/bin/activate"
 export COURSIER_BIN_DIR="$HOME/Tools/coursier/bin"
 export PATH="$COURSIER_BIN_DIR:$PATH"
 
-# Prefer the nightly build, falling back to the configured AppImage.
+# Use the first executable Neovim installation.
 unalias nvim vim 2>/dev/null
 function nvim() {
-    if [[ -x /usr/local/bin/nvim ]]; then
-        /usr/local/bin/nvim "$@"
-    else
-        "$HOME/.config/nvim/bin/nvim.appimage" "$@"
-    fi
+    local candidate
+    local -a candidates=(
+        "$HOME/AppImages/nvim.appimage" # GearLever installation
+        "$HOME/.config/nvim/bin/nvim.appimage"
+        /usr/local/bin/nvim
+    )
+    for candidate in "${candidates[@]}"; do
+        if [[ -f "$candidate" && -x "$candidate" ]]; then
+            "$candidate" "$@"
+            return $?
+        fi
+    done
+    print -u2 -- "no neovim found"
+    return 127
 }
 
 function vim() {
@@ -206,4 +215,3 @@ export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
 if [ -d "$HOME/.elan" ]; then
     source "$HOME/.elan/env"
 fi
-

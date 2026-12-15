@@ -14,6 +14,7 @@
 --   in Ghostty: launch a new terminal window
 
 local notify = require "integrations.notify"
+local tabs = require "moonshine.projects.tabs"
 local terminal = require "moonshine.utils.terminal"
 
 local M = {}
@@ -199,7 +200,7 @@ function M.open(path)
     if existing then
       vim.api.nvim_set_current_tabpage(existing.id)
     else
-      require("moonshine.projects.workspaces").new(normalized)
+      tabs.open_at(normalized)
     end
     return
   end
@@ -211,9 +212,7 @@ function M.open(path)
     end
   end
 
-  terminal.open(normalized, {
-    tab_title = M.name(normalized),
-  })
+  tabs.open_at(normalized)
 end
 
 -- Remember current_root() as a project and tcd this Neovim there. Does not open Kitty.

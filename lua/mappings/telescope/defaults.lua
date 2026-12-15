@@ -64,6 +64,7 @@ local mappings = {
 
 if vim.g.neovide then
   local workspaces = require "moonshine.projects.workspaces"
+  local tabs = require "moonshine.projects.tabs"
   local function workspace_action(action)
     return function(prompt_bufnr)
       actions.close(prompt_bufnr)
@@ -71,16 +72,14 @@ if vim.g.neovide then
     end
   end
   local bindings = {
-    ["<C-t>"] = function()
-      workspaces.new()
-    end,
+    ["<C-t>"] = tabs.open,
     ["<C-q>"] = function()
       workspaces.navigate(-1)
     end,
     ["<C-e>"] = function()
       workspaces.navigate(1)
     end,
-    ["<C-w>"] = workspaces.close,
+    ["<C-w>"] = tabs.close,
   }
   bindings["<A-q>"] = bindings["<C-q>"]
   bindings["<A-e>"] = bindings["<C-e>"]

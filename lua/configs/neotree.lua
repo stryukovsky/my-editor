@@ -175,7 +175,7 @@ local config = {
       if node.type ~= "directory" then
         path = vim.fn.fnamemodify(path, ":h")
       end
-      require("moonshine.utils.terminal").open(path, { source = "Neo-tree" })
+      require("moonshine.projects.tabs").open_at(path, { source = "Neo-tree" })
     end,
     ["open_new_terminal"] = function(state)
       local node = state.tree:get_node()
