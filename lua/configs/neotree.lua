@@ -143,11 +143,7 @@ local config = {
 
   retain_hidden_root_indent = false, -- IF the root node is hidden, keep the indentation anyhow.
   use_libuv_file_watcher = true,
-  -- This is needed if you use expanders because they render in the indent.
-  -- popup_border_style is for input and confirmation dialogs.
-  -- Configurtaion of floating window is done in the individual source sections.
-  -- "NC" is a special style that works well with NormalNC set
-  popup_border_style = "", -- "double", "rounded", "single", "solid", (or "" to use 'winborder' on Neovim v0.11+)
+  popup_border_style = "", -- Inherit the Moonshine border through 'winborder'.
   source_selector = {
     winbar = true, -- toggle to show selector on winbar
     statusline = false, -- toggle to show selector on statusline

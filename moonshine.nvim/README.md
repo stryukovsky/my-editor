@@ -24,6 +24,11 @@ Terminal buffers and command editing share the `terminal_reimagined` plugin;
 command editing lives in `terminal_reimagined.command_inside_vim_editor`. Ripgrep navigation uses
 `moonshine.ripgreplsp`.
 
+`borders` exposes `moonshine.borders` for floating windows and completion.
+Use `float()` for the default style and `square()` for table and test previews.
+Telescope themes can use `telescope_chars(neovide_override())` to keep their
+joined borders in terminals.
+
 `mini_animate` vendors `mini.animate` from [nvim-mini/mini.animate](https://github.com/nvim-mini/mini.animate) (MIT).
 `lua/configs/minianimate.lua` disables all automatic animations.
 Only the normal-mode `zz` and `zx` mappings use `integrations.mini_animate`

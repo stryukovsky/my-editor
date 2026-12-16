@@ -1,4 +1,4 @@
--- require "which-key"
+local borders = require "moonshine.borders"
 function ContainsNonAscii(str)
   -- Check if the input is a string
   if type(str) ~= "string" then
@@ -20,7 +20,7 @@ end
 local config = {
   ---@type false | "classic" | "modern" | "helix"
   preset = "modern",
-  win = vim.g.neovide and { border = "solid" } or {},
+  win = { border = borders.neovide_override() },
   icons = {
     mappings = false,
   },

@@ -1,3 +1,4 @@
+local borders = require "moonshine.borders"
 local opt = vim.opt
 local o = vim.o
 local g = vim.g
@@ -29,8 +30,7 @@ if handle ~= nil then
 end
 o.cursorline = true
 o.cursorlineopt = "number"
--- Solid borders reserve padding cells without drawing border lines in Neovide.
-o.winborder = vim.g.neovide and "solid" or "rounded"
+o.winborder = borders.float()
 -- Indenting
 o.expandtab = true
 o.shiftwidth = 4

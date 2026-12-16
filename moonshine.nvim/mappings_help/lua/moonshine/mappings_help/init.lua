@@ -1,5 +1,6 @@
 -- Curated cheatsheet for lua/mappings. Grouping is intentional, not an auto-scan.
 local map = require "mappings.map"
+local borders = require "moonshine.borders"
 
 local M = {}
 
@@ -350,7 +351,7 @@ function M.toggle()
     col = math.floor((vim.o.columns - width) / 2),
     row = math.max(0, math.floor((vim.o.lines - height) / 2) - 1),
     style = "minimal",
-    border = vim.g.neovide and "solid" or "rounded",
+    border = borders.float(),
     title = " Mappings ",
     title_pos = "center",
     zindex = 200,

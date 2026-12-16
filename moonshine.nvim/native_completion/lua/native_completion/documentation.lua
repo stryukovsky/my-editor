@@ -1,4 +1,5 @@
 local M = {}
+local borders = require "moonshine.borders"
 local api = vim.api
 local attached = {}
 local queued = false
@@ -18,16 +19,7 @@ local function update()
   end
   vim.wo[win].winhighlight =
     "Normal:PmenuPreview,NormalFloat:PmenuPreview,FloatBorder:PmenuPreviewBorder"
-  local border = api.nvim_win_get_config(win).border
-  if vim.g.neovide then
-    if
-      not vim.deep_equal(border, { " ", " ", " ", " ", " ", " ", " ", " " })
-    then
-      api.nvim_win_set_config(win, { border = "solid" })
-    end
-  elseif type(border) ~= "table" or border[1] ~= "╭" then
-    api.nvim_win_set_config(win, { border = "rounded" })
-  end
+  borders.apply(win)
 
   if not attached[buf] then
     attached[buf] = true

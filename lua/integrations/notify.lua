@@ -1,4 +1,5 @@
 local M = {}
+local borders = require "moonshine.borders"
 
 -- key -> last notification id (cleared when that notification closes)
 local replace_ids = {}
@@ -8,8 +9,8 @@ function M.setup()
   notify.setup {
     stages = "static",
     on_open = function(win)
+      borders.apply(win)
       if vim.g.neovide then
-        vim.api.nvim_win_set_config(win, { border = "solid" })
         -- Match Fidget's transparent float; Neovide handles background blur.
         vim.wo[win].winblend = 100
       end

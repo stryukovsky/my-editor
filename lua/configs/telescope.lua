@@ -1,3 +1,5 @@
+local borders = require "moonshine.borders"
+
 vim.api.nvim_create_autocmd("User", {
   pattern = "TelescopePreviewerLoaded",
   callback = function()
@@ -40,7 +42,7 @@ require("telescope").setup {
   -- the rest of your telescope config goes here
   defaults = {
     border = true,
-    borderchars = vim.g.neovide and { " ", " ", " ", " ", " ", " ", " ", " " } or nil,
+    borderchars = borders.telescope_chars(borders.float()),
     prompt_prefix = "",
     sorting_strategy = "ascending",
 
@@ -76,7 +78,7 @@ require("telescope").setup {
     },
     ["ui-select"] = {
       require("telescope.themes").get_dropdown {
-        borderchars = vim.g.neovide and { " ", " ", " ", " ", " ", " ", " ", " " } or nil,
+        borderchars = borders.telescope_chars(borders.neovide_override()),
         -- even more opts
         initial_mode = "normal",
       },

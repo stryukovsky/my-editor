@@ -1,5 +1,6 @@
 ---@diagnostic disable: duplicate-set-field
 local map = require "mappings.map"
+local borders = require "moonshine.borders"
 local neotest = require "neotest"
 local trouble = require "trouble"
 local oil = require "configs.oil"
@@ -91,7 +92,7 @@ local telescope_components = {
 map("n", "<leader>sa", function()
   ui_prevent_mess()
   local opts = require("telescope.themes").get_cursor {
-    borderchars = vim.g.neovide and { " ", " ", " ", " ", " ", " ", " ", " " } or nil,
+    borderchars = borders.telescope_chars(borders.neovide_override()),
   }
   require("telescope.builtin").spell_suggest(opts)
 end, { desc = "Actions: spelling" })

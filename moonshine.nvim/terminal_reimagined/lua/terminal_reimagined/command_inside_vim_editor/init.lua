@@ -1,4 +1,5 @@
 local M = {}
+local borders = require "moonshine.borders"
 local sessions = {}
 
 local function finish(session, accept)
@@ -68,7 +69,7 @@ function M.open(opts)
     height = height,
     row = math.max(0, math.floor((vim.o.lines - height) / 2) - 1),
     col = math.max(0, math.floor((vim.o.columns - width) / 2)),
-    border = vim.g.neovide and "solid" or "rounded",
+    border = borders.float(),
     title = " Command line · Ctrl-S apply · Ctrl-Q cancel ",
     title_pos = "center",
   })

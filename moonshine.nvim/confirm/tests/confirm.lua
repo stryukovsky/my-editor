@@ -1,6 +1,7 @@
 -- Run from the repository root:
 -- nvim --clean --headless -l moonshine.nvim/confirm/tests/confirm.lua
 vim.opt.runtimepath:append(vim.fn.getcwd() .. "/moonshine.nvim/confirm")
+vim.opt.runtimepath:append(vim.fn.getcwd() .. "/moonshine.nvim/borders")
 local plugin = require "moonshine.confirm"
 local original = vim.fn.confirm
 local list_uis, getcharstr = vim.api.nvim_list_uis, vim.fn.getcharstr

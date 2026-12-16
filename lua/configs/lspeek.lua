@@ -1,10 +1,11 @@
 local lspeek = require "lspeek"
+local borders = require "moonshine.borders"
 
 lspeek.setup {
   window = {
     width = 90,
     height = 22,
-    border = vim.g.neovide and "solid" or "rounded",
+    border = borders.float(),
     win_opts = {
       signcolumn = "no",
       winbar = "",

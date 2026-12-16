@@ -1,3 +1,5 @@
+local borders = require "moonshine.borders"
+
 ---@diagnostic disable-next-line: missing-fields
 require("neotest").setup {
   adapters = {
@@ -54,7 +56,7 @@ require("neotest").setup {
   },
   ---@diagnostic disable-next-line: missing-fields
   floating = {
-    border = vim.g.neovide and "solid" or "single",
+    border = borders.square(),
   },
   output = {
     enabled = true,

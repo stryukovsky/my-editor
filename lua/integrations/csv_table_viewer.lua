@@ -5,6 +5,7 @@
 -- From the float, `n` / M.next() applies edits and previews the next data row.
 
 local M = {}
+local borders = require "moonshine.borders"
 local notify = require "integrations.notify"
 local map = require "mappings.map"
 
@@ -328,7 +329,7 @@ local function open_float(content, ctx)
     width = width,
     height = height,
     style = "minimal",
-    border = vim.g.neovide and "solid" or "single",
+    border = borders.square(),
     title = ctx.is_heading and "Headers of CSV" or "CSV row",
     title_pos = "center",
   })

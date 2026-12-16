@@ -1,5 +1,6 @@
 local M = {}
 local map = require "mappings.map"
+local borders = require "moonshine.borders"
 
 local MODE_TO_LUALINE = {
   n = "normal",
@@ -197,7 +198,7 @@ function M.setup()
       row = row,
       col = col,
       style = "minimal",
-      border = "solid",
+      border = borders.float(),
       title = mode_title(prompt),
       title_pos = "center",
       zindex = 60,
