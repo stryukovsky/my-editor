@@ -2,7 +2,7 @@
 """Update the default Node major and migrate its global packages."""
 
 import re
-from common import capture, command, main, nvm_source
+from common import capture, main, nvm_source
 
 
 def prepare() -> list[str]:
@@ -15,8 +15,13 @@ def prepare() -> list[str]:
     major = previous.split(".")[0]
     return [
         *source,
-        command("nvm", "install", major, "--reinstall-packages-from=" + previous),
-        f'nvm alias default "$(nvm version {major})"',
+        f'target="$(nvm version-remote {major})"',
+        f'if [[ "$target" != {previous} ]]; then',
+        f'  nvm install "$target" --reinstall-packages-from={previous}',
+        "else",
+        '  printf "Node %s is already up to date.\\n" "$target"',
+        "fi",
+        'nvm alias default "$target"',
         "nvm use default",
     ]
 

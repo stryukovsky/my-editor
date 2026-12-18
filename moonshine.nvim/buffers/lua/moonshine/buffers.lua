@@ -53,6 +53,15 @@ function M.is_pinned(buf)
   return vim.api.nvim_buf_is_valid(buf) and vim.b[buf].buffer_pinned == true
 end
 
+function M.icon_prefix(buf)
+  local prefix = M.is_pinned(buf) and " " or ""
+  local bufhidden = vim.bo[buf].bufhidden
+  if bufhidden == "wipe" or bufhidden == "delete" then
+    prefix = prefix .. " "
+  end
+  return prefix
+end
+
 function M.toggle_pin(buf)
   buf = buf or vim.api.nvim_get_current_buf()
   vim.b[buf].buffer_pinned = not M.is_pinned(buf)
@@ -99,7 +108,7 @@ function M.pick()
     prompt = "Buffer",
     format_item = function(buf)
       local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":~:.")
-      return ("%s%s"):format(M.is_pinned(buf) and " " or "", name ~= "" and name or "[No Name]")
+      return M.icon_prefix(buf) .. (name ~= "" and name or "[No Name]")
     end,
   }, function(buf)
     if buf and vim.api.nvim_buf_is_valid(buf) then
@@ -133,10 +142,13 @@ function M.close_buffer(buf)
       vim.api.nvim_win_set_buf(win, replacement)
     end
   end
-  if shared then
-    workspaces.remove(buf)
-  else
-    vim.api.nvim_buf_delete(buf, { force = true })
+  -- Switching the last window away can already wipe the buffer.
+  if vim.api.nvim_buf_is_valid(buf) then
+    if shared then
+      workspaces.remove(buf)
+    else
+      vim.api.nvim_buf_delete(buf, { force = true })
+    end
   end
   M.refresh()
 end

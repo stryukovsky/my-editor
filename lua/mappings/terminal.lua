@@ -1,7 +1,5 @@
 local map = require "mappings.map"
 local is_normal_buffer = require "moonshine.utils.is_normal_buffer"
-local is_buffer_terminal = require "utils.is_buffer_terminal"
-local is_initial_dashboard = require "utils.is_buffer_initial_dashboard"
 local script = require "utils.script"
 local terminal = require "terminal_reimagined"
 map("n", "<leader>ts", function()
@@ -14,13 +12,7 @@ map("t", "<A-s>", "<C-\\><C-n><C-w>j", { noremap = true, silent = true })
 map("t", "<A-w>", "<C-\\><C-n><C-w>k", { noremap = true, silent = true })
 map("t", "<A-d>", "<C-\\><C-n><C-w>l", { noremap = true, silent = true })
 
-map("n", "<Leader>tn", function()
-  if is_buffer_terminal() or is_normal_buffer() or is_initial_dashboard() then
-    terminal.open_new()
-  else
-    vim.notify("Cannot start terminal from non-normal buffer", vim.diagnostic.severity.WARN, { timeout = 3000 })
-  end
-end, { desc = "Terminal: new" })
+map("n", "<Leader>tn", terminal.open_new, { desc = "Terminal: new" })
 
 local function script_interpreter(path)
   local filetype = vim.bo.filetype

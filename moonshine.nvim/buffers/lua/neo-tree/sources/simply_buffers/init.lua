@@ -20,7 +20,7 @@ function M.navigate(state, path, path_to_reveal, callback)
     end
     nodes[#nodes + 1] = {
       id = tostring(buf),
-      name = (buffers.is_pinned(buf) and " " or "") .. name,
+      name = buffers.icon_prefix(buf) .. name,
       path = path,
       type = "file",
       extra = { bufnr = buf, plain_name = name },
